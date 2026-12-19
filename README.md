@@ -11,4 +11,4 @@
 참고용 생활 가이드이며 증상이 심하면 전문의 상담을 권장합니다.
 
 ## 웹 주소
-https://jaehyeon-maker.github.io/sokpyeon/
+https://jaehyeon-maker.github.io/SOKPYEON/
