@@ -1,0 +1,159 @@
+<!DOCTYPE html>
+<html lang="ko" data-wide>
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#F1F5F0">
+<meta name="description" content="먹은 음식의 가스 유발 위험도와 덜 부푸는 팁을 3초 만에 확인하고, 내 몸에 안 맞는 음식을 기록해 찾아주는 가스·복부팽만 생활 가이드.">
+<title>가스 판독기</title>
+<link rel="stylesheet" href="styles.css">
+</head>
+<body>
+
+<svg xmlns="http://www.w3.org/2000/svg" style="position:absolute;width:0;height:0;overflow:hidden" aria-hidden="true" focusable="false">
+  <symbol id="glyph-search" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="6.5"/><path d="M16 16l4.5 4.5"/></symbol>
+  <symbol id="glyph-x" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M6 6l12 12M18 6L6 18"/></symbol>
+  <symbol id="glyph-chevron-right" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M9 5l7 7-7 7"/></symbol>
+  <symbol id="glyph-trash" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M4 7h16M9.5 7V4.8h5V7M6.5 7l.8 12.2h9.4L17.5 7M10 11v5M14 11v5"/></symbol>
+  <symbol id="glyph-rotate-ccw" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M4.5 12a7.5 7.5 0 1 0 2.2-5.3L4.5 8.5"/><path d="M4.5 4.5v4h4"/></symbol>
+  <symbol id="glyph-timer" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="13" r="7.5"/><path d="M12 9.5V13l2.4 1.6M9.5 3h5M12 3v2.5"/></symbol>
+  <symbol id="glyph-list" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M9 6.5h11M9 12h11M9 17.5h11"/><circle cx="4.6" cy="6.5" r="1" fill="currentColor" stroke="none"/><circle cx="4.6" cy="12" r="1" fill="currentColor" stroke="none"/><circle cx="4.6" cy="17.5" r="1" fill="currentColor" stroke="none"/></symbol>
+  <symbol id="glyph-check" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7.5"/></symbol>
+  <symbol id="glyph-info" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="8.5"/><path d="M12 11v5"/><circle cx="12" cy="7.8" r="1" fill="currentColor" stroke="none"/></symbol>
+</svg>
+
+<div class="app">
+  <header class="top">
+    <h1 class="brand">가스 판독기</h1>
+    <p class="tagline">이거 먹어도 배 안 부풀까?</p>
+  </header>
+
+  <main>
+    <!-- ============ 판독 ============ -->
+    <section id="panel-check" class="panel" aria-label="음식 판독">
+      <div class="search">
+        <svg class="glyph search-ic" aria-hidden="true"><use href="#glyph-search"></use></svg>
+        <input id="foodSearch" type="search" enterkeyhint="search" placeholder="음식 이름 검색 (예: 마라탕, 우유)" autocomplete="off" aria-label="음식 이름 검색">
+        <button id="searchClear" class="search-clear" type="button" aria-label="검색어 지우기" hidden><svg class="glyph" aria-hidden="true"><use href="#glyph-x"></use></svg></button>
+      </div>
+      <div id="catChips" class="chips" role="group" aria-label="음식 카테고리"></div>
+      <p id="resultCount" class="count" aria-live="polite"></p>
+      <div class="food-card">
+        <div id="foodList" role="list"></div>
+      </div>
+    </section>
+
+    <!-- ============ 기록 ============ -->
+    <section id="panel-log" class="panel" aria-label="내 배 기록" hidden>
+      <h2 class="sec-title">오늘 뭘 먹었어?</h2>
+      <div class="card quick-card">
+        <p class="q-sub">음식을 고르고 배 상태만 누르면 기록 끝!</p>
+        <div id="quickChips" class="quick-chips" role="group" aria-label="자주 먹는 음식"></div>
+        <p class="q-state-label">지금 배는 어때요?</p>
+        <div id="quickStates" class="state-btns" role="group" aria-label="배 상태 선택"></div>
+      </div>
+
+      <h2 class="sec-title">내 몸에 안 맞는 주의 음식 <span class="sec-sub">Top 3</span></h2>
+      <div class="card" id="top3Card"></div>
+
+      <h2 class="sec-title">오늘 기록 <span id="todayDate" class="sec-sub"></span></h2>
+      <div class="card" id="todayCard"></div>
+    </section>
+
+    <!-- ============ 3분 루틴 ============ -->
+    <section id="panel-routine" class="panel" aria-label="3분 가스 빼기 루틴" hidden>
+      <h2 class="routine-title">긴급 3분 가스 빼기</h2>
+      <p class="routine-sub">배가 빵빵할 때, 60초씩 순서대로 따라 해요.</p>
+
+      <div class="card timer-card">
+        <div class="ring-wrap">
+          <svg viewBox="0 0 216 216" width="216" height="216" aria-hidden="true">
+            <circle cx="108" cy="108" r="94" fill="none" style="stroke: var(--fill-2)" stroke-width="14"></circle>
+            <circle id="ringFg" cx="108" cy="108" r="94" fill="none" style="stroke: var(--key)" stroke-width="14" stroke-linecap="round" transform="rotate(-90 108 108)"></circle>
+          </svg>
+          <div class="ring-center">
+            <div id="timeText" class="time-text">3:00</div>
+            <div id="stepNow" class="step-now">1 / 3 · 바람빼기 자세</div>
+          </div>
+        </div>
+        <p id="routineStatus" class="routine-status" aria-live="polite">시작을 누르면 바로 3분이 흘러요.</p>
+        <div class="timer-actions">
+          <button id="timerMain" class="btn primary" type="button">3분 시작</button>
+          <button id="timerReset" class="btn ghost icon-only" type="button" aria-label="처음부터 다시"><svg class="glyph" aria-hidden="true"><use href="#glyph-rotate-ccw"></use></svg></button>
+        </div>
+      </div>
+
+      <div id="stepsList" class="steps"></div>
+
+      <p class="routine-note"><svg class="glyph" aria-hidden="true"><use href="#glyph-info"></use></svg><span>식사 직후엔 살살, 통증이나 어지럼이 느껴지면 바로 멈추고 편한 자세로 쉬어요.</span></p>
+    </section>
+
+    <p class="disclaimer">참고용 생활 가이드이며 증상이 심하면 전문의 상담을 권장해요.</p>
+  </main>
+</div>
+
+<nav class="tabbar" aria-label="화면 이동">
+  <button class="tab" data-tab="check" type="button" aria-selected="true">
+    <svg class="glyph" aria-hidden="true"><use href="#glyph-search"></use></svg><span>판독</span>
+  </button>
+  <button class="tab" data-tab="log" type="button" aria-selected="false">
+    <svg class="glyph" aria-hidden="true"><use href="#glyph-list"></use></svg><span>기록</span>
+  </button>
+  <button class="tab" data-tab="routine" type="button" aria-selected="false">
+    <svg class="glyph" aria-hidden="true"><use href="#glyph-timer"></use></svg><span>3분 루틴</span>
+  </button>
+</nav>
+
+<!-- 음식 상세 시트 -->
+<div id="detailSheet" class="sheet-wrap" hidden>
+  <div class="sheet-backdrop" data-close></div>
+  <div class="sheet" role="dialog" aria-modal="true" aria-labelledby="dName">
+    <div class="handle" aria-hidden="true"></div>
+    <div class="sheet-head">
+      <div class="sheet-head-main">
+        <h2 id="dName" class="sheet-title"></h2>
+        <div id="dRisk"></div>
+      </div>
+      <button class="close-btn" type="button" data-close aria-label="닫기"><svg class="glyph" aria-hidden="true"><use href="#glyph-x"></use></svg></button>
+    </div>
+    <p id="dWhy" class="d-why"></p>
+    <div class="sheet-block">
+      <div class="bl">원인 성분</div>
+      <div id="dCause" class="bv"></div>
+    </div>
+    <div class="sheet-block tip">
+      <div class="bl">덜 부푸는 팁</div>
+      <div id="dTip" class="bv"></div>
+    </div>
+    <div id="dActionRow" class="btn-row">
+      <button id="dLogBtn" class="btn primary" type="button">이거 먹었어요</button>
+    </div>
+    <div id="dStateChoose" class="state-choose" hidden>
+      <p class="q-state-label">먹고 나서 지금 배는 어때요?</p>
+      <div id="dStates" class="state-btns" role="group" aria-label="배 상태 선택"></div>
+    </div>
+  </div>
+</div>
+
+<!-- 음식 고르기 시트 -->
+<div id="pickerSheet" class="sheet-wrap" hidden>
+  <div class="sheet-backdrop" data-close></div>
+  <div class="sheet picker-sheet" role="dialog" aria-modal="true" aria-labelledby="pickerTitle">
+    <div class="handle" aria-hidden="true"></div>
+    <div class="sheet-head">
+      <h2 id="pickerTitle" class="sheet-title">먹은 음식 고르기</h2>
+      <button class="close-btn" type="button" data-close aria-label="닫기"><svg class="glyph" aria-hidden="true"><use href="#glyph-x"></use></svg></button>
+    </div>
+    <div class="search picker-search">
+      <svg class="glyph search-ic" aria-hidden="true"><use href="#glyph-search"></use></svg>
+      <input id="pickerSearch" type="search" placeholder="음식 이름 검색" autocomplete="off" aria-label="음식 이름 검색">
+    </div>
+    <div id="pickerList" class="picker-list" role="list"></div>
+  </div>
+</div>
+
+<div id="toast" class="toast" role="status" aria-live="polite"></div>
+
+<script src="app.js" defer></script>
+</body>
+</html>
